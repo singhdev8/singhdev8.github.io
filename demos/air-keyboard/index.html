@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Air Keyboard</title>
+  <meta name="description" content="A keyboard you type on in the air by pinching your thumb and index finger. Try it with a mouse or your camera.">
+  <meta name="theme-color" content="#080808">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/saira.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body data-mode="demo">
+  <header>
+    <div>
+      <h1>Air Keyboard</h1>
+      <p>Point at a key. Pinch to press it.</p>
+    </div>
+    <fieldset class="modes">
+      <legend class="hidden">What moves the hand</legend>
+      <label><input type="radio" name="mode" value="demo" checked><span>Demo</span></label>
+      <label><input type="radio" name="mode" value="pointer"><span>Mouse or touch</span></label>
+      <label><input type="radio" name="mode" value="camera"><span>My camera</span></label>
+    </fieldset>
+  </header>
+
+  <main>
+    <section class="view" aria-label="Keyboard">
+      <canvas id="stage" role="img" aria-label="An on-screen keyboard with a hand typing on it. You can also type with your own keyboard."></canvas>
+      <div class="text">
+        <p id="placeholder">Nothing typed yet</p>
+        <p id="typed"></p>
+      </div>
+      <div id="notice" class="notice" role="status" hidden>
+        <p id="notice-text"></p>
+        <button id="retry" type="button" hidden>Try the camera again</button>
+      </div>
+      <p id="spoken" class="hidden" aria-live="polite"></p>
+    </section>
+
+    <aside aria-label="Readings and settings">
+      <section>
+        <h2>Finger gap</h2>
+        <canvas id="trace" role="img" aria-label="Chart of the gap between thumb and index finger over the last 7 seconds"></canvas>
+        <p class="note">A key is pressed when the line drops below the dashes.</p>
+      </section>
+
+      <dl>
+        <div><dt>Key under finger</dt><dd id="key">None</dd></div>
+        <div><dt>Gap, share of palm</dt><dd id="gap">0%</dd></div>
+        <div><dt>Keys per minute</dt><dd id="speed">0</dd></div>
+        <div><dt>Frames per second</dt><dd id="rate">60</dd></div>
+        <div><dt>Hand tracking</dt><dd id="tracking">Simulated</dd></div>
+      </dl>
+
+      <section class="settings">
+        <label for="ratio">Press distance <output id="ratio-value" for="ratio"></output></label>
+        <input id="ratio" type="range" min="15" max="45" step="1" value="25">
+        <label for="delay">Wait between keys <output id="delay-value" for="delay"></output></label>
+        <input id="delay" type="range" min="0.2" max="1" step="0.1" value="0.5">
+        <label class="check"><input id="points" type="checkbox"> Show the 21 tracked points</label>
+        <label class="check"><input id="sound" type="checkbox"> Key sounds</label>
+        <div class="buttons">
+          <button id="pause" type="button">Pause</button>
+          <button id="clear" type="button">Clear text</button>
+        </div>
+      </section>
+
+      <form id="phrase-form" class="demo-only">
+        <label for="phrase">Give the hand something to type</label>
+        <div class="buttons">
+          <input id="phrase" type="text" maxlength="40" autocomplete="off">
+          <button>Type it</button>
+        </div>
+        <p id="phrase-help" class="note" role="status"></p>
+      </form>
+      <p class="note pointer-only">Click a key, or type on your real keyboard. Hold Del to keep deleting.</p>
+      <p class="note camera-only">Show one hand, palm to the camera. The video stays in your browser and is never uploaded.</p>
+    </aside>
+  </main>
+
+  <section class="how">
+    <h2>How a pinch becomes a letter</h2>
+    <ol>
+      <li><h3>Find the hand</h3><p>MediaPipe finds 21 points on your hand in every camera frame. Point 8 is the tip of your index finger and point 4 is the tip of your thumb.</p></li>
+      <li><h3>Find the key</h3><p>Your index fingertip works like a mouse pointer. The key under it lights up.</p></li>
+      <li><h3>Measure the pinch</h3><p>The gap between the two tips is divided by the length of your palm, so it works the same near the camera and far from it. When your thumb enters the ring, the key goes down once.</p></li>
+    </ol>
+    <p>The desktop version is written in Python with OpenCV and types into any window. <a target="_blank" rel="noopener" href="https://github.com/singhdev8/gesture-opencv">See the code on GitHub</a></p>
+  </section>
+</body>
+</html>
